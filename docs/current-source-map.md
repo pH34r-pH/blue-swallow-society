@@ -7,6 +7,8 @@ their original dates and claims; see [the implementation delta](blue-swallow-sys
 and [the Wardriver/RaID repair record](wardriver-raid-backend-repair-plan.md) for
 provenance rather than current operation.
 
+[Start with an offline journal preview and a synthetic sighting](architecture-guide.md)
+
 ## Evidence vocabulary
 
 - **Implemented in source** means the named files contain the path and focused
@@ -97,11 +99,11 @@ Society vNext is being implemented under
 slice adds opt-in password viewer sessions and a browser-authorized development
 download facade. The second adds the public journal, explicit Login and an
 isolated Vector Edge shell with Map/Encounters/Trips/Downloads navigation.
-The separate [bird-history package](../specs/032-bird-history/spec.md) (living
-specification: [`spec/features/bird-history/`](../spec/features/bird-history/index.md)) contains
-an owner-only, same-origin CSV preview endpoint and `/owner/birds` preview UI;
-its candidate format is not yet verified, and durable private import and
-publication remain open.
+The [living bird-history specification](../spec/features/bird-history/index.md)
+describes the owner-only CSV preview and draft import. The
+[earlier feature package](../specs/032-bird-history/spec.md) retains the
+implementation history. The candidate CSV format still needs validation
+against a real export.
 When private storage is explicitly configured, the preview compares candidates
 against the current validated draft snapshot without treating missing rows as
 deletions or provisional identities as proven. The Blob adapter supports ETag

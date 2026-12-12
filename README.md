@@ -2,6 +2,8 @@
 
 ![Blue Swallow Society — Expand awareness into digital space.](docs/assets/hero.png)
 
+[Preview the public journal offline and trace a synthetic sighting](docs/architecture-guide.md)
+
 [Long-Haul Fleet](https://github.com/pH34r-pH/long-haul-fleet) owns private
 Society hosting, DNS and deployment controls. Society owns the public app,
 Functions, Cybermap runtime and source validation; Wardriver owns the Android
