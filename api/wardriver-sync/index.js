@@ -42,7 +42,7 @@ async function handle(context, req, { env = process.env, createStore = createSyn
       return;
     }
     const proof = await verifyProof(body, action, config, now());
-    const result = await createStore({ config, now }).execute(proof);
+    const result = await createStore({ config, env, now }).execute(proof);
     context.res = response(200, result);
   } catch (error) {
     context.res = errorResponse(context, error);
