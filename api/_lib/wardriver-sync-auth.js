@@ -284,7 +284,18 @@ function rosterPayload(state, config) {
     })) };
 }
 
+const PRIVATE_HEADERS = Object.freeze({
+  'Cache-Control': 'private, no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Content-Type': 'application/json; charset=utf-8',
+});
+
+function jsonResponse(status, body, headers = {}) {
+  return { status, headers: { ...PRIVATE_HEADERS, ...headers }, body };
+}
+
 module.exports = { ACTIONS, CHALLENGE_SECONDS, CHALLENGE_TYPE, DEVICE_ID, GRANT_SECONDS, GROUP_ID,
-  MAX_BODY_BYTES, REQUEST_TYPE, ROSTER_TYPE, SyncAccessError, challenge, decodeBase64Url, displayName,
-  exactKeys, fail, isRecord, parseBody, publicIdentity, readConfig, rosterPayload, sha256, signJson,
+  MAX_BODY_BYTES, PRIVATE_HEADERS, REQUEST_TYPE, ROSTER_TYPE, SyncAccessError, challenge, decodeBase64Url, displayName,
+  exactKeys, fail, isRecord, jsonResponse, parseBody, publicIdentity, readConfig, rosterPayload, sha256, signJson,
   validateFields, verifyJson, verifyProof };

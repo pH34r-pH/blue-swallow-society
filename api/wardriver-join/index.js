@@ -1,26 +1,16 @@
 'use strict';
 
-const { SyncAccessError, exactKeys, fail, parseBody, readConfig } = require('../_lib/wardriver-sync-auth');
+const { SyncAccessError, exactKeys, fail, jsonResponse, parseBody, readConfig } = require('../_lib/wardriver-sync-auth');
 const { createSyncStore } = require('../_lib/wardriver-sync-store');
 const { createDevelopmentStore, validateManifest } = require('../_lib/wardriver-development-store');
 
 const JOIN_ACTIONS = new Set(['preview', 'apk']);
-const PRIVATE_HEADERS = Object.freeze({
-  'Cache-Control': 'private, no-store',
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer',
-  'Content-Type': 'application/json; charset=utf-8',
-});
-
-function response(status, body, headers = {}) {
-  return { status, headers: { ...PRIVATE_HEADERS, ...headers }, body };
-}
 
 function errorResponse(context, error) {
   const status = error instanceof SyncAccessError ? error.status : 503;
   const code = error instanceof SyncAccessError ? error.code : 'join_unavailable';
   if (status >= 500) context.log?.error?.('Wardriver join flow is unavailable.');
-  return response(status, { ok: false, error: { code } });
+  return jsonResponse(status, { ok: false, error: { code } });
 }
 
 async function readOptionalApkRelease(env, createDevStore) {
@@ -45,7 +35,7 @@ async function handlePreview(preview, env, createDevStore) {
     sizeBytes: dev.release.apk.sizeBytes,
     sha256: dev.release.apk.sha256,
   } : null;
-  return response(200, {
+  return jsonResponse(200, {
     ok: true,
     groupId: preview.groupId,
     ...(preview.label ? { label: preview.label } : {}),
@@ -59,7 +49,7 @@ async function handleApk(env, createDevStore) {
   const dev = await readOptionalApkRelease(env, createDevStore);
   if (!dev) fail(503, 'apk_unavailable');
   const downloadUrl = await dev.devStore.createDownloadUrl(dev.release, dev.release.apk.fileName);
-  return response(200, {
+  return jsonResponse(200, {
     ok: true,
     downloadUrl,
     versionName: dev.release.versionName,
@@ -77,12 +67,12 @@ async function handle(context, req, {
   now = () => Math.floor(Date.now() / 1000),
 } = {}) {
   if (String(req?.method || '').toUpperCase() !== 'POST') {
-    context.res = response(405, { ok: false, error: { code: 'method_not_allowed' } }, { Allow: 'POST' });
+    context.res = jsonResponse(405, { ok: false, error: { code: 'method_not_allowed' } }, { Allow: 'POST' });
     return;
   }
   const action = req?.params?.action;
   if (!JOIN_ACTIONS.has(action)) {
-    context.res = response(404, { ok: false, error: { code: 'route_not_found' } });
+    context.res = jsonResponse(404, { ok: false, error: { code: 'route_not_found' } });
     return;
   }
   try {
