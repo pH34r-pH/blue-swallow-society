@@ -28,6 +28,14 @@
       "rewrite": "/owner/birds.html"
     },
     {
+      "route": "/owner/invites",
+      "rewrite": "/owner/invites.html"
+    },
+    {
+      "route": "/join",
+      "rewrite": "/join/index.html"
+    },
+    {
       "route": "/downloads/*",
       "statusCode": 404
     },

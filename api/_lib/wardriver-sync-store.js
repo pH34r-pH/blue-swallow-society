@@ -1,10 +1,11 @@
 'use strict';
 
 const { randomBytes } = require('node:crypto');
+const { issueClientCertificate, readIssuerConfig } = require('./wardriver-csr-issuer');
 const { issueDeviceUpdate } = require('./wardriver-device-update');
 const { BlobSASPermissions, BlobServiceClient, generateBlobSASQueryParameters, SASProtocol } = require('@azure/storage-blob');
 const { ManagedIdentityCredential } = require('@azure/identity');
-const { DEVICE_ID, GRANT_SECONDS, ROSTER_TYPE, displayName, exactKeys, fail, isRecord,
+const { DEVICE_ID, GRANT_SECONDS, ROSTER_TYPE, decodeBase64Url, displayName, exactKeys, fail, isRecord,
   publicIdentity, rosterPayload, sha256, signJson, verifyJson } = require('./wardriver-sync-auth');
 
 const STATE_BLOB = '_control/wardriver-sync-state.json';
@@ -43,12 +44,19 @@ function validateMemberCutoff(member) {
     || (cutoff.sequence === 0 ? cutoff.commitHash !== null : !DEVICE_ID.test(cutoff.commitHash || ''))) fail(503, 'sync_unavailable');
 }
 
+function validateMemberCert(cert) {
+  if (cert === undefined) return;
+  if (!exactKeys(cert, ['fingerprintSha256', 'notAfter']) || !DEVICE_ID.test(cert.fingerprintSha256 || '')
+    || typeof cert.notAfter !== 'string' || !Number.isFinite(Date.parse(cert.notAfter))) fail(503, 'sync_unavailable');
+}
+
 function validateMember(id, member) {
-  if (!DEVICE_ID.test(id) || !exactKeys(member, ['publicKeySpki', 'displayName', 'status'], ['invitationHash', 'acceptedThrough'])
+  if (!DEVICE_ID.test(id) || !exactKeys(member, ['publicKeySpki', 'displayName', 'status'], ['invitationHash', 'acceptedThrough', 'mtlsCert'])
     || publicIdentity(member.publicKeySpki).deviceId !== id || displayName(member.displayName) !== member.displayName
     || !['active', 'revoked'].includes(member.status)
     || (member.invitationHash !== undefined && !DEVICE_ID.test(member.invitationHash))) fail(503, 'sync_unavailable');
   validateMemberCutoff(member);
+  validateMemberCert(member.mtlsCert);
 }
 
 function validateOwner(state, config) {
@@ -57,8 +65,9 @@ function validateOwner(state, config) {
 }
 
 function validateInvitation(hash, invitation, devices) {
-  if (!DEVICE_ID.test(hash) || !exactKeys(invitation, ['expiresAt'], ['consumedBy'])
+  if (!DEVICE_ID.test(hash) || !exactKeys(invitation, ['expiresAt'], ['consumedBy', 'label'])
     || !Number.isSafeInteger(invitation.expiresAt)
+    || (invitation.label !== undefined && displayName(invitation.label) !== invitation.label)
     || (invitation.consumedBy !== undefined && (!DEVICE_ID.test(invitation.consumedBy)
       || devices[invitation.consumedBy]?.invitationHash !== hash))) fail(503, 'sync_unavailable');
 }
@@ -161,21 +170,32 @@ function revokeMember(state, request, config) {
   return true;
 }
 
-function applyMemberAction(state, request, config, now, invitationToken) {
+function applyMemberAction(state, request, config, now, ctx) {
   const member = requireMember(state, request);
   if (['invite', 'revoke'].includes(request.action) && request.deviceId !== config.owner.deviceId) fail(403, 'owner_required');
   switch (request.action) {
-    case 'invite': return addInvitation(state, request, now, invitationToken);
+    case 'invite': return addInvitation(state, request, now, ctx.invitationToken);
     case 'rename': return renameMember(member, request.fields.displayName);
     case 'revoke': return revokeMember(state, request, config);
+    case 'cert': {
+      ctx.certificate = issueClientCertificate({
+        csrPem: request.fields.csrPem,
+        expectedPublicKeySpki: request.publicKeySpki,
+        deviceId: request.deviceId,
+        issuerConfig: ctx.issuerConfig,
+        now,
+      });
+      member.mtlsCert = { fingerprintSha256: ctx.certificate.fingerprintSha256, notAfter: ctx.certificate.notAfter };
+      return false;
+    }
     default: return false;
   }
 }
 
-function applyAction(state, request, config, now, invitationToken) {
+function applyAction(state, request, config, now, ctx) {
   const changed = request.action === 'enroll'
     ? enrollMember(state, request, config, now)
-    : applyMemberAction(state, request, config, now, invitationToken);
+    : applyMemberAction(state, request, config, now, ctx);
   if (!changed) return;
   if (state.rosterRevision === Number.MAX_SAFE_INTEGER) fail(503, 'sync_unavailable');
   state.rosterRevision += 1;
@@ -183,6 +203,12 @@ function applyAction(state, request, config, now, invitationToken) {
 
 function invitationUrl(config, invitation) {
   return 'wardriver://invite?endpoint=' + encodeURIComponent(config.endpoint)
+    + '&group=' + encodeURIComponent(config.groupId) + '&key=' + encodeURIComponent(config.signer.publicKeySpki)
+    + '&token=' + encodeURIComponent(invitation);
+}
+
+function enrollUrl(config, invitation) {
+  return 'wardriver://enroll?endpoint=' + encodeURIComponent(config.endpoint)
     + '&group=' + encodeURIComponent(config.groupId) + '&key=' + encodeURIComponent(config.signer.publicKeySpki)
     + '&token=' + encodeURIComponent(invitation);
 }
@@ -197,7 +223,7 @@ async function readState({ controlBlob, config }) {
   return { state: saved ? validateState(saved.value, config) : initialState(config), etag: saved?.etag };
 }
 
-async function transact(store, request, invitationToken) {
+async function transact(store, request, ctx) {
   const { config, controlBlob, now } = store;
   for (let attempt = 0; attempt < MAX_CAS_ATTEMPTS; attempt += 1) {
     const { state, etag } = await readState(store);
@@ -210,7 +236,7 @@ async function transact(store, request, invitationToken) {
     for (const [hash, invitation] of Object.entries(state.invitations)) {
       if (invitation.expiresAt <= currentTime) delete state.invitations[hash];
     }
-    applyAction(state, request, config, currentTime, invitationToken);
+    applyAction(state, request, config, currentTime, ctx);
     state.requests.push({ deviceId: request.deviceId, nonce: request.nonce, expiresAt: request.challengeExpiresAt });
     validateState(state, config);
     try {
@@ -277,16 +303,23 @@ async function grants({ config, service, now }, deviceId) {
 
 async function execute(store, request) {
   const { config } = store;
-  const invitation = request.action === 'invite' ? randomBytes(32).toString('base64url') : undefined;
-  const committed = await transact(store, request, invitation);
+  const ctx = {
+    invitationToken: request.action === 'invite' ? randomBytes(32).toString('base64url') : undefined,
+    issuerConfig: request.action === 'cert' ? readIssuerConfig(store.env) : null,
+    certificate: null,
+  };
+  if (request.action === 'cert' && !ctx.issuerConfig) fail(503, 'cert_issuance_unavailable');
+  const committed = await transact(store, request, ctx);
   const { state, roster } = await publishRoster(store);
   const member = requireMember(state, request);
   const common = { version: 1, groupId: config.groupId, deviceId: request.deviceId,
     displayName: member.displayName, roster, rosterPublicKeySpki: config.signer.publicKeySpki };
   if (request.action === 'invite') {
+    const invitation = ctx.invitationToken;
     return { ...common, invitation, expiresAt: committed.invitations[sha256(invitation)].expiresAt,
-      endpoint: config.endpoint, inviteUrl: invitationUrl(config, invitation) };
+      endpoint: config.endpoint, inviteUrl: invitationUrl(config, invitation), enrollUrl: enrollUrl(config, invitation) };
   }
+  if (request.action === 'cert') return { ...common, certificate: ctx.certificate };
   if (request.action === 'revoke' || request.action === 'rename') return common;
   const storage = await grants(store, request.deviceId);
   let update;
@@ -294,16 +327,122 @@ async function execute(store, request) {
   return { ...common, ...storage, ...(update ? { update } : {}) };
 }
 
-function createSyncStore({ config, serviceClient, now = nowSeconds } = {}) {
+function pruneExpiredInvitations(state, currentTime) {
+  for (const [hash, invitation] of Object.entries(state.invitations)) {
+    if (invitation.expiresAt <= currentTime) delete state.invitations[hash];
+  }
+}
+
+async function createOwnerInvitation(store, { expiresInSeconds = 86400, label } = {}) {
+  if (!Number.isSafeInteger(expiresInSeconds) || expiresInSeconds < 300 || expiresInSeconds > 604800) {
+    fail(400, 'invalid_request');
+  }
+  const cleanLabel = label === undefined || label === null || label === '' ? undefined : displayName(label);
+  const token = randomBytes(32).toString('base64url');
+  const tokenHash = sha256(token);
+  const { config, controlBlob, now } = store;
+  for (let attempt = 0; attempt < MAX_CAS_ATTEMPTS; attempt += 1) {
+    const { state, etag } = await readState(store);
+    const currentTime = now();
+    pruneExpiredInvitations(state, currentTime);
+    if (Object.keys(state.invitations).length >= MAX_INVITATIONS) fail(429, 'rate_limited');
+    const expiresAt = currentTime + expiresInSeconds;
+    state.invitations[tokenHash] = { expiresAt, ...(cleanLabel ? { label: cleanLabel } : {}) };
+    validateState(state, config);
+    try {
+      await writeJson(controlBlob, state, etag);
+      return {
+        invitation: token, invitationHash: tokenHash, expiresAt, ...(cleanLabel ? { label: cleanLabel } : {}),
+        groupId: config.groupId, endpoint: config.endpoint, rosterPublicKeySpki: config.signer.publicKeySpki,
+        inviteUrl: invitationUrl(config, token), enrollUrl: enrollUrl(config, token),
+      };
+    } catch (error) {
+      if (!isConflict(error)) fail(503, 'sync_unavailable');
+    }
+  }
+  fail(503, 'sync_unavailable');
+}
+
+async function listOwnerInvitations(store) {
+  const { config, now } = store;
+  const { state } = await readState(store);
+  const currentTime = now();
+  const devices = Object.entries(state.devices).sort(([a], [b]) => a.localeCompare(b)).map(([deviceId, member]) => ({
+    deviceId, displayName: member.displayName, status: member.status,
+    isOwner: deviceId === config.owner.deviceId,
+    ...(member.mtlsCert ? { mtlsCert: member.mtlsCert } : {}),
+  }));
+  const invitations = Object.entries(state.invitations)
+    .filter(([, entry]) => entry.expiresAt > currentTime || entry.consumedBy)
+    .map(([invitationHash, entry]) => ({
+      invitationHash, expiresAt: entry.expiresAt,
+      ...(entry.label ? { label: entry.label } : {}),
+      ...(entry.consumedBy ? { consumedBy: entry.consumedBy, consumedByName: state.devices[entry.consumedBy]?.displayName || null } : {}),
+    }))
+    .sort((a, b) => b.expiresAt - a.expiresAt);
+  return {
+    groupId: config.groupId, endpoint: config.endpoint, maxDevices: config.maxDevices,
+    activeDeviceCount: devices.filter((entry) => entry.status === 'active').length,
+    devices, invitations,
+  };
+}
+
+async function revokeOwnerInvitation(store, invitationHash) {
+  if (!DEVICE_ID.test(invitationHash || '')) fail(400, 'invalid_request');
+  const { config, controlBlob } = store;
+  for (let attempt = 0; attempt < MAX_CAS_ATTEMPTS; attempt += 1) {
+    const { state, etag } = await readState(store);
+    const entry = state.invitations[invitationHash];
+    if (!entry) fail(404, 'invitation_not_found');
+    if (entry.consumedBy) fail(409, 'invitation_used');
+    delete state.invitations[invitationHash];
+    validateState(state, config);
+    try {
+      await writeJson(controlBlob, state, etag);
+      return { revoked: true, invitationHash };
+    } catch (error) {
+      if (!isConflict(error)) fail(503, 'sync_unavailable');
+    }
+  }
+  fail(503, 'sync_unavailable');
+}
+
+async function previewInvitation(store, invitationToken) {
+  if (typeof invitationToken !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(invitationToken)
+    || decodeBase64Url(invitationToken, 32).length !== 32) fail(400, 'invalid_request');
+  const { config, now } = store;
+  const { state } = await readState(store);
+  const currentTime = now();
+  const entry = state.invitations[sha256(invitationToken)];
+  if (entry?.consumedBy) fail(409, 'invitation_used');
+  if (!entry || entry.expiresAt <= currentTime) fail(403, 'invitation_invalid');
+  if (Object.keys(state.devices).length >= MAX_MEMBERS
+    || Object.values(state.devices).filter((member) => member.status === 'active').length >= config.maxDevices) {
+    fail(409, 'group_full');
+  }
+  return {
+    groupId: config.groupId, endpoint: config.endpoint, rosterPublicKeySpki: config.signer.publicKeySpki,
+    expiresAt: entry.expiresAt, ...(entry.label ? { label: entry.label } : {}),
+    enrollUrl: enrollUrl(config, invitationToken), inviteUrl: invitationUrl(config, invitationToken),
+  };
+}
+
+function createSyncStore({ config, env = process.env, serviceClient, now = nowSeconds } = {}) {
   const service = serviceClient || new BlobServiceClient(`https://${config.accountName}.blob.core.windows.net`,
     new ManagedIdentityCredential(config.managedIdentityClientId ? { clientId: config.managedIdentityClientId } : {}),
     { retryOptions: { maxTries: 2, retryDelayInMs: 250, maxRetryDelayInMs: 1000 },
       loggingOptions: { logger: () => {} } });
   const container = service.getContainerClient(config.container);
-  const store = { config, service, now, controlBlob: container.getBlockBlobClient(STATE_BLOB),
+  const store = { config, env, service, now, controlBlob: container.getBlockBlobClient(STATE_BLOB),
     rosterBlob: container.getBlockBlobClient(ROSTER_BLOB) };
-  return { execute: (request) => execute(store, request) };
+  return {
+    execute: (request) => execute(store, request),
+    createOwnerInvitation: (options) => createOwnerInvitation(store, options),
+    listOwnerInvitations: () => listOwnerInvitations(store),
+    revokeOwnerInvitation: (hash) => revokeOwnerInvitation(store, hash),
+    previewInvitation: (token) => previewInvitation(store, token),
+  };
 }
 
 module.exports = { MAX_CAS_ATTEMPTS, MAX_STATE_BYTES, ROSTER_BLOB, STATE_BLOB,
-  configurationUrl, createSyncStore, initialState, invitationUrl, validateState };
+  configurationUrl, createSyncStore, enrollUrl, initialState, invitationUrl, validateState };

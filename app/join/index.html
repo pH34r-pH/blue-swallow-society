@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-register="folio" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Join Blue Swallow Wardriver</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/owner/login.css">
+  <script type="module" src="/join/join.mjs"></script>
+</head>
+<body data-mode="login">
+  <main class="owner-entry" aria-labelledby="joinTitle">
+    <section class="owner-entry-card" style="max-width: 34rem; width: 100%; text-align: left;">
+      <p class="owner-entry-eyebrow">Blue Swallow Wardriver</p>
+      <h1 id="joinTitle">You're invited to join a private group.</h1>
+      <p id="joinStatus" class="owner-entry-status" role="status" aria-live="polite">Checking your invitation…</p>
+
+      <div id="joinSteps" hidden style="display: grid; gap: var(--sp-4); margin-top: var(--sp-4);">
+        <p id="joinMeta" class="meta-rail" style="margin: 0;"></p>
+
+        <section id="apkStep" style="padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--radius); display: grid; gap: var(--sp-2);">
+          <strong>1. Install Blue Swallow Wardriver</strong>
+          <p id="apkMeta" class="owner-entry-copy" style="margin: 0;">Download and install the Android app on this phone first.</p>
+          <button id="downloadApkBtn" class="owner-entry-button" type="button">Download Wardriver APK</button>
+        </section>
+
+        <section style="padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--radius); display: grid; gap: var(--sp-2);">
+          <strong>2. Enroll this phone</strong>
+          <p class="owner-entry-copy" style="margin: 0;">Your phone creates its own hardware-backed key and client certificate on-device, joins the shared group map, and attributes new recordings to this phone.</p>
+          <a id="enrollLink" class="owner-entry-button" href="#" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">Open in Wardriver →</a>
+          <button id="copyEnrollBtn" type="button" style="min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: var(--ink); cursor: pointer;">Copy enrollment link</button>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

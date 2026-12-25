@@ -112,7 +112,7 @@ jobs:
 
           # A missing private-group configuration must fail closed through the
           # actual POST binding, including forged dashboard identity headers.
-          for action in challenge enroll grants invite rename revoke; do
+          for action in challenge enroll grants invite rename revoke cert; do
             status=$(curl --silent --show-error -o "$response" -w '%{http_code}' \
               -X POST -H 'Content-Type: application/json' \
               -H 'x-ms-client-principal: forged-owner' --data '{}' \

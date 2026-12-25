@@ -63,10 +63,15 @@ Functions are the authenticated same-origin boundary. Route families are:
   allowlist checks, scoped to the update feed and storage, and expires in five minutes. See
   `specs/028-vnext-private-update-feed/` for the publication/configuration contract.
 - `wardriver-sync/` and `_lib/wardriver-sync-*` are the separate device-key
-  invitation and Blob capability boundary. Pinned owner configuration seeds one
-  private group; RS256 challenges/proofs, conditional membership state, and signed
-  rosters authorize five-minute dataset read / own create / exact head grants.
+  invitation, CSR client-certificate issuance (`_lib/wardriver-csr-issuer.js`),
+  and Blob capability boundary. Pinned owner configuration seeds one private
+  group; RS256 challenges/proofs, conditional membership state, and signed
+  rosters authorize five-minute dataset read / own create / exact head grants
+  and active-member X.509 `clientAuth` certificate issuance/renewal.
   Never accept scan bodies or substitute owner sessions/update-reader tokens.
+  `owner-wardriver-invites/` lets an authenticated Entra owner mint/list/revoke
+  single-use group invites from `/owner/invites`, and `wardriver-join/` serves
+  invite-token-gated preview and APK download grants for `/join`.
   See `specs/029-wardriver-device-sync-access/` and
   `docs/wardriver-device-sync-access.md` for configuration and wire contracts.
 - `tzeentch/`, `paper-state/`, and `morning-brief/` stay behind their explicit

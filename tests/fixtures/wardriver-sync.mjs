@@ -96,9 +96,9 @@ export async function invoke(f, action, body, options = {}) {
   let constructions = 0;
   await handle(context, { method: options.method || 'POST', params: { action }, body,
     ...options.req }, { env: options.env || f.env, now: f.now,
-    createStore: options.createStore || (({ config, now }) => {
+    createStore: options.createStore || (({ config, env, now }) => {
       constructions += 1;
-      return createSyncStore({ config, now, serviceClient: storage.service });
+      return createSyncStore({ config, env, now, serviceClient: storage.service });
     }) });
   return { ...context.res, logs, storage, constructions };
 }

@@ -10,7 +10,7 @@ const GRANT_SECONDS = 300;
 const MAX_BODY_BYTES = 16 * 1024;
 const DEVICE_ID = /^[a-f0-9]{64}$/;
 const GROUP_ID = /^[A-Za-z0-9_-]{1,64}$/;
-const ACTIONS = new Set(['enroll', 'grants', 'invite', 'rename', 'revoke']);
+const ACTIONS = new Set(['enroll', 'grants', 'invite', 'rename', 'revoke', 'cert']);
 
 class SyncAccessError extends Error {
   constructor(status, code) {
@@ -220,10 +220,18 @@ function revocationFields(payload) {
     acceptedThrough: { sequence: cutoff.sequence, commitHash: cutoff.commitHash } };
 }
 
+function certFields(payload) {
+  if (typeof payload.csrPem !== 'string' || payload.csrPem.length < 64 || payload.csrPem.length > 8192
+    || !payload.csrPem.trim().startsWith('-----BEGIN CERTIFICATE REQUEST-----')) {
+    fail(400, 'invalid_request');
+  }
+  return { csrPem: payload.csrPem };
+}
+
 function validateFields(payload, action) {
   const common = ['version', 'groupId', 'action', 'publicKeySpki', 'challenge'];
   const required = { enroll: ['invitation', 'displayName'], grants: [], invite: [], rename: ['displayName'],
-    revoke: ['targetDeviceId', 'acceptedThrough'] }[action];
+    revoke: ['targetDeviceId', 'acceptedThrough'], cert: ['csrPem'] }[action];
   if (!exactKeys(payload, [...common, ...required], action === 'invite' ? ['expiresInSeconds'] : [])) {
     fail(400, 'invalid_request');
   }
@@ -232,6 +240,7 @@ function validateFields(payload, action) {
     case 'invite': return invitationFields(payload);
     case 'rename': return { displayName: displayName(payload.displayName) };
     case 'revoke': return revocationFields(payload);
+    case 'cert': return certFields(payload);
     default: return {};
   }
 }
@@ -275,7 +284,18 @@ function rosterPayload(state, config) {
     })) };
 }
 
+const PRIVATE_HEADERS = Object.freeze({
+  'Cache-Control': 'private, no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Content-Type': 'application/json; charset=utf-8',
+});
+
+function jsonResponse(status, body, headers = {}) {
+  return { status, headers: { ...PRIVATE_HEADERS, ...headers }, body };
+}
+
 module.exports = { ACTIONS, CHALLENGE_SECONDS, CHALLENGE_TYPE, DEVICE_ID, GRANT_SECONDS, GROUP_ID,
-  MAX_BODY_BYTES, REQUEST_TYPE, ROSTER_TYPE, SyncAccessError, challenge, decodeBase64Url, displayName,
-  exactKeys, fail, isRecord, parseBody, publicIdentity, readConfig, rosterPayload, sha256, signJson,
+  MAX_BODY_BYTES, PRIVATE_HEADERS, REQUEST_TYPE, ROSTER_TYPE, SyncAccessError, challenge, decodeBase64Url, displayName,
+  exactKeys, fail, isRecord, jsonResponse, parseBody, publicIdentity, readConfig, rosterPayload, sha256, signJson,
   validateFields, verifyJson, verifyProof };
