@@ -192,6 +192,7 @@ export async function bootOperatorSurface() {
 
   document.body.innerHTML = renderPrivateShell(shell, assetUrls);
   document.body.dataset.mode = 'operator';
+  Object.assign(document.documentElement?.dataset ?? {}, { register: 'instrument', theme: 'dark' });
   const privateMain = await import(assetUrls['main.js']);
   privateMain.bootOperatorSurface();
 }

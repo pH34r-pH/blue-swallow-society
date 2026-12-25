@@ -1,9 +1,6 @@
+/* Session handoff screen. Tokens come from tokens.css. */
 * {
   box-sizing: border-box;
-}
-
-:root {
-  color-scheme: light;
 }
 
 html,
@@ -13,20 +10,16 @@ body {
 
 body {
   margin: 0;
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: "SF Pro Display", "SF Pro Text", Inter, "Helvetica Neue", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
 .terminal-screen {
   display: none;
   min-height: 100vh;
   place-items: center;
-  padding: clamp(1rem, 4vw, 2.25rem);
-  background:
-    radial-gradient(circle at top, rgba(255, 255, 255, 0.92), transparent 46%),
-    linear-gradient(180deg, #f8fafc 0%, #e5ecf6 100%);
-  color: #0f172a;
+  padding: var(--sp-5);
 }
 
 .terminal-screen.active {
@@ -40,93 +33,91 @@ body {
 }
 
 .terminal-panel.login-panel {
-  position: relative;
   display: grid;
-  gap: 1.25rem;
+  gap: var(--sp-5);
   width: min(100%, 30rem);
-  padding: clamp(1.5rem, 4vw, 2.35rem);
+  padding: var(--sp-7);
   text-align: center;
-  overflow: hidden;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: clamp(1.25rem, 2vw, 1.95rem);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(247, 250, 255, 0.9));
-  box-shadow:
-    0 36px 90px rgba(15, 23, 42, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(24px) saturate(125%);
-}
-
-.terminal-panel.login-panel::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  content: "";
-  background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.65), rgba(255, 255, 255, 0.8), rgba(37, 99, 235, 0.65), transparent);
+  border: var(--rail) solid var(--line);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .terminal-title {
   margin: 0;
-  color: #0f172a;
-  font-size: clamp(2.15rem, 1.55rem + 2.2vw, 3.15rem);
-  font-weight: 650;
-  letter-spacing: -0.04em;
-  line-height: 0.96;
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
-.terminal-screen .eyebrow,
+.terminal-screen .eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-meta);
+}
+
 .terminal-subtitle {
   margin: 0;
-  color: #475569;
-  font-size: 0.95rem;
-  letter-spacing: 0.01em;
+  color: var(--muted);
+  font-size: var(--text-productive);
 }
 
 .terminal-input-field {
-  padding: 0 18px;
+  padding: 0 var(--sp-5);
   text-align: center;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-meta);
 }
 
 .terminal-input-field.input {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(15, 23, 42, 0.12);
-  color: #0f172a;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  min-height: var(--control-h);
+  background: var(--bg);
+  border: var(--rail) solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
 }
 
 .terminal-input-field.input::placeholder {
-  color: #94a3b8;
+  color: var(--muted);
 }
 
 .terminal-input-field.input:focus {
-  border-color: rgba(37, 99, 235, 0.58);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .login-controls,
 .terminal-actions {
   display: grid;
-  gap: 1.25rem;
+  gap: var(--sp-5);
 }
 
 .login-btn.btn {
   width: 100%;
-  min-height: 48px;
-  border: 1px solid rgba(37, 99, 235, 0.45);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #2563eb, #1d4ed8);
-  color: #ffffff;
+  min-height: var(--touch-min);
+  border: var(--rail) solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--surface);
   cursor: pointer;
   font: inherit;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: var(--tracking-meta);
   text-transform: lowercase;
-  box-shadow: 0 18px 36px rgba(37, 99, 235, 0.22);
+  transition:
+    background-color var(--dur-fast) var(--ease-mechanical),
+    transform var(--dur-hit) var(--ease-mechanical);
 }
 
 .login-btn.btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  border-color: rgba(59, 130, 246, 0.72);
+  background: var(--accent-strong);
+}
+
+.login-btn.btn:active:not(:disabled) {
+  transform: translateY(2px);
 }
 
 .login-btn.btn:disabled {

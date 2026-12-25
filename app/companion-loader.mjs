@@ -6,6 +6,7 @@ let destroyView;
 let objectUrls = [];
 let active = false;
 let generation = 0;
+let publicRegister = null;
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('bss-companion-lock') : null;
 
 export function safeDestination(value) {
@@ -29,6 +30,7 @@ function clearPrivate() {
   document.getElementById('companionStyles')?.remove();
   document.getElementById('companionMapStyles')?.remove();
   session = null;
+  if (publicRegister) { Object.assign(document.documentElement.dataset, publicRegister); publicRegister = null; }
   document.body.removeAttribute('data-mode');
   document.body.className = 'journal';
   document.body.replaceChildren();
@@ -133,6 +135,9 @@ export async function enterCompanion(candidate, destination = '/operator/map') {
     const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' })); objectUrls.push(url);
     const module = await import(url);
     if (!active || generation !== boot) return;
+    const { register = 'folio', theme = 'light' } = document.documentElement.dataset;
+    publicRegister = { register, theme };
+    Object.assign(document.documentElement.dataset, { register: 'instrument', theme: 'dark' });
     document.body.innerHTML = shell;
     document.body.className = 'companion';
     document.body.dataset.mode = 'companion';

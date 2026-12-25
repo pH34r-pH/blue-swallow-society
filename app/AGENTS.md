@@ -2,6 +2,10 @@
 
 The public browser boundary is intentionally small:
 
+- `tokens.css` is the shared style register (spacing, type, colour, motion),
+  copied from `multimedia/style-archetypes`. Pages pick a register with
+  `data-register` on `<html>`: `folio` for journal and owner entry,
+  `instrument` dark once a private workspace loads.
 - `index.html`, `journal.css`, `journal-view.mjs` and `main.js` provide the
   public journal and explicit password dialog. Root navigation never restores
   a private session. Public records come only from `/api/bird-journal`.
