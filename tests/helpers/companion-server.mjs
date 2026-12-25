@@ -41,7 +41,7 @@ export async function startCompanionServer({ groupId } = {}) {
   const datasets = createCompanionDatasetsHandler({ authorize: guard,
     getConfig: () => ({ origin, groupId: f.settings.group }),
     createStore: () => { if (!state.datasetStore) throw new Error('unavailable'); return state.datasetStore; } });
-  const staticPaths = { '/': 'index.html', '/main.js': 'main.js', '/journal.css': 'journal.css',
+  const staticPaths = { '/': 'index.html', '/main.js': 'main.js', '/journal.css': 'journal.css', '/tokens.css': 'tokens.css',
     '/journal-view.mjs': 'journal-view.mjs', '/companion-loader.mjs': 'companion-loader.mjs',
     '/companion.html': 'companion.html', '/owner': 'owner/index.html', '/owner/main.js': 'owner/main.js',
     '/styles.css': 'styles.css', '/operator/loader.js': 'operator/loader.js', '/operator/operator-session.mjs': 'operator/operator-session.mjs' };

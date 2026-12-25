@@ -82,7 +82,7 @@ function releaseCard(root, release, refresh, signal) {
 function setupPanels(signal) {
   const toggle = document.getElementById('toggleScope'), controls = document.getElementById('scopeControls');
   function collapse(value) { controls.hidden = value; toggle.textContent = value ? 'Show' : 'Hide'; toggle.setAttribute('aria-expanded', String(!value)); }
-  collapse(matchMedia('(max-width:760px)').matches);
+  collapse(matchMedia('(max-width:599.98px)').matches);
   toggle.addEventListener('click', () => collapse(!controls.hidden), { signal });
   const divider = document.getElementById('panelResizer');
   let width = 280;
