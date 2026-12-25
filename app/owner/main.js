@@ -20,6 +20,15 @@ function showState(state) {
   button.disabled = false;
 }
 
+const STANDALONE_OWNER_ROUTES = new Set(['/owner/birds', '/owner/invites']);
+
+function resolveSessionError(response, data) {
+  if (data.error === 'session_expired') return 'expired';
+  if (response.status === 503) return 'unavailable';
+  if (response.status === 403) return 'denied';
+  return 'signed-out';
+}
+
 async function restoreSession() {
   const current = ++generation;
   if (Object.hasOwn(messages, params.get('auth'))) { showState(params.get('auth')); return; }
@@ -27,13 +36,10 @@ async function restoreSession() {
     const response = await fetch('/api/owner-auth/session', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000) });
     const data = await response.json();
     if (current !== generation) return;
-    if (!response.ok) {
-      showState(data.error === 'session_expired' ? 'expired' : response.status === 503 ? 'unavailable' : response.status === 403 ? 'denied' : 'signed-out');
-      return;
-    }
+    if (!response.ok) { showState(resolveSessionError(response, data)); return; }
     if (!activateOperatorSession(data.operatorSession)) { showState('expired'); return; }
     const destination = new URL(returnTo, window.location.origin);
-    if (destination.origin === window.location.origin && (destination.pathname === '/owner/birds' || destination.pathname === '/owner/invites')) { window.location.replace(destination.pathname); return; }
+    if (destination.origin === window.location.origin && STANDALONE_OWNER_ROUTES.has(destination.pathname)) { window.location.replace(destination.pathname); return; }
     const path = destination.origin === window.location.origin && /^\/operator\/(travels|entities|world|devices)$/.test(destination.pathname)
       ? destination.pathname + destination.search : '/operator/travels';
     history.replaceState(null, '', path);
