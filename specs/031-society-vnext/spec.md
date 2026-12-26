@@ -110,3 +110,10 @@ conflicting explicit credential must not fall through to a more privileged
 cookie. Private responses are no-store; session tokens never enter URLs. Only
 the existing exact-blob, five-minute artifact SAS is returned as a download
 redirect; it must not appear in public markup, logs or persistent browser state.
+
+## Invitation presentation
+
+Checking, missing, expired or rejected invitations show no enrollment or
+download actions. A verified invitation without a release still allows an
+installed app to enroll. Owners see a share link only after creating it.
+The journal and invitation UI obtain their display fonts from the same origin.

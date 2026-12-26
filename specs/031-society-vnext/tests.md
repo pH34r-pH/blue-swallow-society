@@ -153,3 +153,9 @@ later writes remain on the source.
 The test logs the candidate commit, migration digest and versions, engine image,
 policy per stage, and backup digest. Live health, authorization, and recovery
 qualification require evidence from the protected candidate and environment.
+
+## Invitation presentation
+
+In Chromium check computed visibility for absent, rejected and verified links
+with and without a release. Exercise owner creation and revocation with synthetic
+responses, confirm local font loading and check compact and wide viewports.

@@ -1,4 +1,10 @@
 /* Match the journal login while keeping the authenticated operator styles isolated. */
+@import url("../fonts/folio.css");
+
+/* Always win over inline panel layout and button display styles. */
+body[data-mode="login"] .owner-entry [hidden] {
+  display: none !important;
+}
 body[data-mode="login"] {
   min-height: 100vh;
   background: var(--bg);
@@ -8,11 +14,14 @@ body[data-mode="login"] {
 body[data-mode="login"] .owner-entry {
   min-height: 100vh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: var(--sp-6) var(--sp-5);
 }
 body[data-mode="login"] .owner-entry-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: var(--sp-5);
   width: min(440px, 100%);
   padding: var(--sp-8);
@@ -51,7 +60,7 @@ body[data-mode="login"] .owner-entry-button {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  min-height: var(--control-h);
+  min-height: var(--touch-min);
   padding: var(--sp-4) var(--sp-5);
   border: 0;
   border-radius: var(--radius);
@@ -79,7 +88,7 @@ body[data-mode="login"] :focus-visible {
 @media (max-width: 599.98px) {
   body[data-mode="login"] .owner-entry-card { padding: var(--sp-7) var(--sp-6); }
 }
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 599.98px) {
   body[data-mode="login"] .owner-entry-back {
     display: grid;
     place-items: center;

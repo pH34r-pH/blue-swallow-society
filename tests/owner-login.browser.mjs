@@ -1,4 +1,4 @@
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -262,4 +262,84 @@ test('owner entry bounds stalled requests and keeps a newer login ahead of sessi
   await loginRoute.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'owner_auth_unavailable' }) });
   await unavailable.waitFor();
   assert.equal(await button.isEnabled(), true);
+});
+
+test('invitation actions follow the verified state, even with grid and flex styles', async (t) => {
+  const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ?
+    { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const origin = 'https://invite.example.test';
+  const join = origin + '/join#' + 'x'.repeat(43);
+  const invite = { invitationHash: 'synthetic', shareUrl: join, enrollUrl: 'wardriver://enroll?test=1' };
+  const preview = { ok: true, groupId: 'test', expiresAt: 2000000000, enrollUrl: invite.enrollUrl };
+  const rejected = { status: 403, json: { ok: false, error: { code: 'invitation_invalid' } } };
+  let result = rejected;
+  let invitations = [];
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    assert.equal(url.origin, origin);
+    if (url.pathname === '/api/bird-journal') return route.fulfill({ json: { entries: [] } });
+    if (url.pathname === '/api/wardriver-join/preview') return route.fulfill(result);
+    if (url.pathname === '/api/wardriver-join/apk') return route.fulfill(rejected);
+    if (url.pathname === '/api/owner-wardriver-invites') {
+      if (route.request().method() === 'POST') {
+        invitations = [{ ...invite, expiresAt: preview.expiresAt }];
+        return route.fulfill({ json: { ok: true, invite } });
+      }
+      if (route.request().method() === 'DELETE') invitations = [];
+      return route.fulfill({ json: { ...preview, invitations, devices: [], activeDeviceCount: 0, maxDevices: 5 } });
+    }
+    const file = { '/': '/index.html', '/join': '/join/index.html', '/owner/invites': '/owner/invites.html' }[url.pathname] || url.pathname;
+    return route.fulfill({ path: fileURLToPath(new URL('../app' + file, import.meta.url)) });
+  });
+  const actions = page.locator('#joinSteps');
+  const download = page.locator('#downloadApkBtn');
+  await page.goto(origin + '/join');
+  await page.getByText(/invalid or expired/).waitFor();
+  assert.equal(await actions.isVisible(), false);
+  await page.goto(join);
+  await page.reload();
+  await page.getByText(/invalid or expired/).waitFor();
+  assert.equal(await actions.isVisible(), false);
+  result = { json: preview };
+  await page.reload();
+  await page.getByText('Invitation verified.').waitFor();
+  assert.equal(await download.isVisible(), false);
+  assert.equal(await page.locator('#enrollLink').getAttribute('href'), invite.enrollUrl);
+  result = { json: { ...preview, apk: { sizeBytes: 1000, versionName: 'test', sha256: '0'.repeat(64) } } };
+  await page.reload();
+  await download.click();
+  await page.getByText(/invalid or expired/).waitFor();
+  assert.equal(await actions.isVisible(), false);
+  await page.goto(origin + '/owner/invites');
+  await page.locator('#createInviteBtn').waitFor();
+  const box = page.locator('#createdInviteBox');
+  assert.equal(await box.isVisible(), false);
+  await page.locator('#createInviteBtn').click();
+  await box.waitFor();
+  assert.equal(await page.locator('#createdShareUrl').inputValue(), join);
+  for (const width of [360, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.equal(await page.evaluate(async () => {
+      await document.fonts.ready;
+      return document.documentElement.scrollWidth <= innerWidth;
+    }), true, 'owner layout fits ' + width);
+  }
+  await page.getByText('Revoke').click();
+  await page.getByText('No active invitations.').waitFor();
+  assert.equal(await box.isVisible(), false);
+  assert.equal(await page.locator('#createdShareUrl').inputValue(), '');
+  assert.deepEqual(await page.evaluate(() => Array.from(document.fonts)
+    .filter((font) => font.status === 'loaded').map((font) => font.family).sort()),
+  ['Brygada 1918', 'IBM Plex Mono', 'Inter Variable']);
+  await page.goto(origin);
+  for (const width of [360, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.equal(await page.evaluate(async () => {
+      await document.fonts.ready;
+      return document.documentElement.scrollWidth <= innerWidth;
+    }), true, 'journal layout fits ' + width);
+    assert.ok((await page.locator('.journal-header nav a').first().boundingBox()).height >= 44);
+  }
 });
