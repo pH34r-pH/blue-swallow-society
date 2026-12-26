@@ -214,6 +214,9 @@ requires Node 24 and is packaged by the public Functions OCI release workflow;
 The retained Wardriver Node 22 managed-SWA promoter cannot deploy this source;
 it is historical, not the current deployment owner. Fleet owns the protected
 hosting and promotion paths described in [the public handoff](public-ci-handoff.md).
+The [inventory check](../scripts/test_deployment_authority.py) compares the
+governance profile, legacy manual paths, Azure actions and identity grants
+against that handoff. It runs in the documentation guard without cloud access.
 Runtime qualification and live configuration remain separate work.
 
 The private dataset access contract is
