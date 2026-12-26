@@ -13,6 +13,14 @@ const deviceList = document.getElementById('deviceList');
 const invitationList = document.getElementById('invitationList');
 
 let lastEnrollUrl = '';
+let lastInvitationHash = '';
+
+function clearShareLink() {
+  createdBox.hidden = true;
+  createdShareInput.value = '';
+  lastEnrollUrl = '';
+  lastInvitationHash = '';
+}
 
 function formatTime(epochSeconds) {
   return new Date(epochSeconds * 1000).toLocaleString();
@@ -23,7 +31,7 @@ function renderDevices(data) {
   deviceList.textContent = '';
   for (const device of data.devices) {
     const li = document.createElement('li');
-    li.style.cssText = 'padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius); display: grid; gap: 2px;';
+    li.style.cssText = 'padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: 2px;';
     const title = document.createElement('strong');
     title.textContent = `${device.displayName}${device.isOwner ? ' (owner)' : ''} · ${device.status}`;
     const meta = document.createElement('span');
@@ -46,7 +54,7 @@ function renderInvitations(data) {
   }
   for (const invite of data.invitations) {
     const li = document.createElement('li');
-    li.style.cssText = 'padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); flex-wrap: wrap;';
+    li.style.cssText = 'padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); flex-wrap: wrap;';
     const info = document.createElement('div');
     const title = document.createElement('strong');
     title.textContent = invite.label || `Invite ${invite.invitationHash.slice(0, 10)}…`;
@@ -61,7 +69,7 @@ function renderInvitations(data) {
       const revokeBtn = document.createElement('button');
       revokeBtn.type = 'button';
       revokeBtn.textContent = 'Revoke';
-      revokeBtn.style.cssText = 'min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: var(--ink); cursor: pointer;';
+      revokeBtn.style.cssText = 'min-height: var(--touch-min); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius); background: transparent; color: var(--ink); cursor: pointer;';
       revokeBtn.addEventListener('click', () => void revokeInvite(invite.invitationHash));
       li.append(revokeBtn);
     }
@@ -99,11 +107,13 @@ async function revokeInvite(invitationHash) {
     statusEl.textContent = 'Could not revoke invitation.';
     return;
   }
+  if (invitationHash === lastInvitationHash) clearShareLink();
   await loadState();
 }
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  clearShareLink();
   createBtn.disabled = true;
   statusEl.textContent = 'Generating invite link…';
   try {
@@ -124,6 +134,7 @@ form.addEventListener('submit', async (event) => {
     }
     createdShareInput.value = data.invite.shareUrl;
     lastEnrollUrl = data.invite.enrollUrl;
+    lastInvitationHash = data.invite.invitationHash;
     createdBox.hidden = false;
     labelInput.value = '';
     statusEl.textContent = 'Invite link ready.';

@@ -22,11 +22,11 @@
         <form id="createInviteForm" style="display: grid; gap: var(--sp-3); margin-top: var(--sp-4);">
           <label style="display: grid; gap: var(--sp-1);">
             <span>Label (optional, e.g. S26 or Alex)</span>
-            <input id="inviteLabel" type="text" maxlength="64" placeholder="S26" style="min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink);">
+            <input id="inviteLabel" type="text" maxlength="64" placeholder="S26" style="min-height: var(--touch-min); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink);">
           </label>
           <label style="display: grid; gap: var(--sp-1);">
             <span>Expires after</span>
-            <select id="inviteExpiry" style="min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink);">
+            <select id="inviteExpiry" style="min-height: var(--touch-min); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink);">
               <option value="3600">1 hour</option>
               <option value="86400" selected>24 hours</option>
               <option value="604800">7 days</option>
@@ -35,13 +35,13 @@
           <button id="createInviteBtn" class="owner-entry-button" type="submit">Generate invite link</button>
         </form>
 
-        <section id="createdInviteBox" hidden style="margin-top: var(--sp-4); padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--radius); display: grid; gap: var(--sp-2);">
+        <section id="createdInviteBox" hidden style="margin-top: var(--sp-4); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: var(--sp-2);">
           <strong>Share this single-use invite link</strong>
           <p class="owner-entry-copy" style="margin: 0;">Includes APK download and one-tap in-app enrollment. Shown once.</p>
-          <input id="createdShareUrl" type="text" readonly style="min-height: 44px; padding: 0 var(--sp-3); font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink);">
+          <input id="createdShareUrl" type="text" readonly style="min-height: var(--touch-min); padding: 0 var(--sp-3); font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink);">
           <div style="display: flex; flex-wrap: wrap; gap: var(--sp-2);">
             <button id="copyShareUrlBtn" class="owner-entry-button" type="button">Copy share link</button>
-            <button id="copyEnrollUrlBtn" type="button" style="min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: var(--ink); cursor: pointer;">Copy deep link</button>
+            <button id="copyEnrollUrlBtn" type="button" style="min-height: var(--touch-min); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius); background: transparent; color: var(--ink); cursor: pointer;">Copy deep link</button>
           </div>
         </section>
 

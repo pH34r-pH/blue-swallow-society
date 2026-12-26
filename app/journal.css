@@ -1,4 +1,5 @@
 /* Folio register field journal. Palette, type and spacing come from tokens.css. */
+@import url("./fonts/folio.css");
 :root {
   font-family: var(--font-sans);
   background: var(--bg);
@@ -573,7 +574,7 @@ body[data-public-view]:not([data-public-view="journal"]) .journal-section {
     font-size: 36px;
   }
 }
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 599.98px) {
   button,
   select,
   input:not([type="checkbox"], [type="radio"]) {

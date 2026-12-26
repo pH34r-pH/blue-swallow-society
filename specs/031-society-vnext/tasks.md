@@ -278,3 +278,7 @@ Owner-only corpus access is not widened by the viewer routes.
   projection, full Android Room parity, dense performance or live convergence.
   The shell labels that distinction; no real data, hosting change, credentials,
   account connection, release publication or phone acceptance is claimed.
+
+## Invitation presentation
+
+- [x] Hide unavailable join and owner actions, test state changes and self-host fonts.

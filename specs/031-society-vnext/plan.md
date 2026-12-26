@@ -178,3 +178,9 @@ Node 24 is required. Run focused source tests, then the existing public CI suite
 and real browser tests. Local/synthetic evidence is not Azure, signed-release or
 physical-phone evidence. Existing open PR #120 remains independent Fleet work;
 do not overwrite it or silently merge its unrelated UI.
+
+## Invitation presentation
+
+Honor hidden state in the owner entry stylesheet before grid and flex layout.
+Clear stale links on rejection or replacement. Package licensed Latin WOFF2
+subsets with the static site, preserving fallback families and the existing CSP.

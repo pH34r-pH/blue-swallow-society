@@ -6,6 +6,10 @@ The public browser boundary is intentionally small:
   copied from `multimedia/style-archetypes`. Pages pick a register with
   `data-register` on `<html>`: `folio` for journal and owner entry,
   `instrument` dark once a private workspace loads.
+- `fonts/folio.css` loads local Latin subsets in the journal and owner entry.
+  `scripts/package-folio-fonts.mjs` records the source versions and bundles licenses.
+- `join/index.html` keeps actions hidden until the server verifies the invitation.
+  `owner/invites.html` displays a single-use share link only after successful creation.
 - `index.html`, `journal.css`, `journal-view.mjs` and `main.js` provide the
   public journal and explicit password dialog. Root navigation never restores
   a private session. Public records come only from `/api/bird-journal`.

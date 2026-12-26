@@ -37,7 +37,7 @@ async function init() {
       body: JSON.stringify({ invitation }),
     });
     const data = await res.json();
-    if (!res.ok || !data.ok) {
+    if (!res.ok || !data.ok || !data.enrollUrl?.startsWith('wardriver://enroll?')) {
       statusEl.textContent = MESSAGES[data?.error?.code] || 'Invitation service is currently unavailable.';
       return;
     }
@@ -72,6 +72,11 @@ downloadBtn.addEventListener('click', async () => {
     });
     const data = await res.json();
     if (!res.ok || !data.ok || !data.downloadUrl) {
+      if (Object.hasOwn(MESSAGES, data?.error?.code)) {
+        stepsEl.hidden = true;
+        currentEnrollUrl = '';
+        enrollLink.removeAttribute('href');
+      }
       statusEl.textContent = MESSAGES[data?.error?.code] || 'APK download is temporarily unavailable.';
       return;
     }
