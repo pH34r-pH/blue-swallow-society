@@ -8,7 +8,7 @@
     "source_of_truth": "Reviewed public application source, versioned API/database contracts, and exact private deployment candidate identities.",
     "task_authority": "GitHub issues and cutover specifications with explicit authentication, authorization, migration, and live-flow acceptance criteria.",
     "acceptance_authority": "Public source validation plus disposable browser/API integration, negative authorization tests, migration evidence, and protected live probes.",
-    "deployment_authority": "Private Wardriver-owned protected workflows and environment identity; public source workflows have no production mutation authority."
+    "deployment_authority": "pH34r-pH/long-haul-fleet owns protected hosting, DNS, deployment and recovery. Public source validation grants no production approval. Legacy manual Azure paths remain pending verified private parity and retirement under #53."
   },
   "data": {
     "default_class": "personal",
@@ -57,10 +57,10 @@
   },
   "stabilization": [
     {
-      "id": "wardriver-owned-cutover",
+      "id": "fleet-owned-cutover",
       "priority": "P0",
       "status": "active",
-      "summary": "Complete the private Wardriver-owned cutover and remove every legacy public Azure mutation credential and workflow."
+      "summary": "Verify private Fleet deployment and recovery for the exact Society candidate before retiring legacy public Azure workflows and credentials."
     },
     {
       "id": "disposable-auth-e2e",

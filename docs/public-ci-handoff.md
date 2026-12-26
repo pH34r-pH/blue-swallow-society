@@ -42,11 +42,46 @@ versus live-evidence boundary.
 
 ## Legacy public authority and remaining gates
 
-The legacy `Deploy Infra + App` workflow remains in this repository as a
-manual, main-only source path with an Azure OIDC permission. Its presence does
-not prove that credentials remain valid or authorize a deployment. It can
-reapply broad infrastructure and historical domain settings. Do not use it as
-a routine promotion or assume it matches Fleet's current state.
+Four public workflows retain manual Azure operations. Their presence says
+nothing about usable credentials or live role assignments. Fleet owns the
+protected recovery decision. A public workflow listing grants no approval.
+
+### deploy-static-web-app.yml
+
+The [infrastructure and app workflow](../.github/workflows/deploy-static-web-app.yml)
+requires manual dispatch on main. Its two jobs request Azure identity and
+can reapply infrastructure, historical domain settings and application content.
+
+### azure-static-web-apps-wonderful-pond-0623ed81e.yml
+
+The [older Static Web Apps workflow](../.github/workflows/azure-static-web-apps-wonderful-pond-0623ed81e.yml)
+lost its push trigger in May 2026. It still contains a manual deployment job
+using a deployment token. Include it in the credential retirement review.
+
+### infra-whatif.yml
+
+The [infrastructure preview](../.github/workflows/infra-whatif.yml) requests
+Azure identity. It reads the existing resource group and runs a deployment
+preview. The current steps do not create a resource group.
+
+### publish-wardriver-basemap.yml
+
+The [basemap publisher](../.github/workflows/publish-wardriver-basemap.yml)
+uses a publication environment and Azure identity. It can update storage
+settings and upload map assets. Its recovery requires separate object evidence.
+
+### Inventory verification and retirement
+
+Run `python -I scripts/test_deployment_authority.py -v` with Python 3.12
+and PyYAML 6.0.4. The check inventories declared Azure actions, manual
+triggers, job identities and OIDC permissions in workflow source. The
+[tagged Functions release](../.github/workflows/functions-release.yml)
+uses OIDC for artifact attestations. Its tag guard and validation dependency
+remain separate from hosting. The inventory cannot verify arbitrary
+scripts, external services, live credentials or a rollback.
+
+At retirement, update the inventory with the reviewed removal and attach
+the exact protected deployment, replay, recovery and revocation evidence.
 
 [Society #53](https://github.com/pH34r-pH/blue-swallow-society/issues/53)
 tracks removal of public workflows, secrets, federation and role assignments

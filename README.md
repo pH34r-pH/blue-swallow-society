@@ -67,7 +67,8 @@ The [Blue Swallow Society System Implementation Delta](./docs/blue-swallow-syste
 │   └── workflows/
 │       ├── deploy-static-web-app.yml          # temporary manual recovery path
 │       ├── infra-whatif.yml                   # manual what-if (RG scope, OIDC)
-│       ├── azure-static-web-apps-wonderful-pond-0623ed81e.yml  # disabled legacy workflow; delete after cutover to blue-swallow-swa
+│       ├── azure-static-web-apps-wonderful-pond-0623ed81e.yml  # manual legacy deployment
+│       ├── publish-wardriver-basemap.yml      # manual storage publication
 │       └── setup-azure-creds.md
 ├── api/
 │   ├── profile/
@@ -202,7 +203,10 @@ domain configuration; consult the protected Fleet recovery plan and
 [Society #53](https://github.com/pH34r-pH/blue-swallow-society/issues/53)
 before any cutover or retirement. Do not run the old `.net` domain-wiring
 helper against Fleet DNS. Public workflow and credential retirement remains
-gated on verified private parity and recovery.
+gated on verified private parity and recovery. The
+[public workflow inventory](docs/public-ci-handoff.md#legacy-public-authority-and-remaining-gates)
+also covers the second manual deployment path, infrastructure preview and
+basemap publication.
 
 The [dated infrastructure specification](docs/azure-resources.md) records the
 former public deployment and its old domain assumptions. Consult Fleet's
