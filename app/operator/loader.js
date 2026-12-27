@@ -62,7 +62,7 @@ function redirectHome(reason = 'signed-out') {
   clearPrivateObjectUrls();
   clearOperatorSession();
   const returnTo = window.location.pathname + window.location.search;
-  window.location.replace(`/?auth=${reason}&returnTo=${encodeURIComponent(returnTo)}`);
+  window.location.replace(`/owner?auth=${reason}&returnTo=${encodeURIComponent(returnTo)}`);
 }
 
 function operatorHeaders(session, headers = {}) {
@@ -192,6 +192,7 @@ export async function bootOperatorSurface() {
 
   document.body.innerHTML = renderPrivateShell(shell, assetUrls);
   document.body.dataset.mode = 'operator';
+  Object.assign(document.documentElement?.dataset ?? {}, { register: 'instrument', theme: 'dark' });
   const privateMain = await import(assetUrls['main.js']);
   privateMain.bootOperatorSurface();
 }
@@ -203,5 +204,5 @@ function isDirectOperatorRoute() {
 window.addEventListener('pagehide', clearPrivateObjectUrls, { once: true });
 if (isDirectOperatorRoute()) {
   const returnTo = window.location.pathname + window.location.search;
-  window.location.replace(`/?returnTo=${encodeURIComponent(returnTo)}`);
+  window.location.replace(`/owner?returnTo=${encodeURIComponent(returnTo)}`);
 }

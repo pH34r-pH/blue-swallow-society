@@ -1,0 +1,208 @@
+/* Generated from tokens.json v1.1.0. Edit the source, then run generate.py. */
+:root {
+  --sp-0: 0px;
+  --sp-1: 2px;
+  --sp-2: 4px;
+  --sp-3: 8px;
+  --sp-4: 12px;
+  --sp-5: 16px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+  --sp-9: 48px;
+  --sp-10: 64px;
+  --sp-11: 80px;
+  --sp-12: 96px;
+  --sp-13: 160px;
+  --bp-compact-max: 599px;
+  --bp-medium: 600px;
+  --bp-expanded: 840px;
+  --bp-large: 1200px;
+  --bp-xlarge: 1600px;
+  --header-h: 58px;
+  --subheader-h: 48px;
+  --sider-w: 220px;
+  --sider-collapsed-w: 72px;
+  --control-h: 34px;
+  --touch-min: 44px;
+  --rail: 1px;
+  --chamfer: 10px;
+  --content-max: 1180px;
+  --content-wide: 1440px;
+  --radius-sharp: 2px;
+  --radius-soft: 6px;
+  --radius-pad: 8px;
+  --touch-android: 48px;
+  --content-editorial: 68ch;
+  --text-productive: 0.875rem;
+  --leading-productive: 1.45;
+  --text-expressive: 1.0625rem;
+  --leading-expressive: 1.6;
+  --text-meta: 0.6875rem;
+  --tracking-meta: 0.1em;
+  --font-display: "Space Grotesk", "Nimbus Sans Narrow", Inter, system-ui, sans-serif;
+  --font-sans: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Brygada 1918", "Source Serif 4", Georgia, Cambria, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --dur-fast: 120ms;
+  --dur-hit: 155ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+  --ease-mechanical: cubic-bezier(0.2, 0.85, 0.2, 1.0);
+  --ease-cut: cubic-bezier(0.7, 0.0, 0.3, 1.0);
+  --ease-camera: cubic-bezier(0.65, 0.0, 0.35, 1.0);
+  --bg: #f4f9fd;
+  --surface: #ffffff;
+  --surface-recessed: #e8f2fa;
+  --ink: #041a2e;
+  --muted: #41617a;
+  --accent: #006ce0;
+  --signal: #925019;
+  --line: rgba(8, 74, 122, 0.22);
+  --accent-strong: #0055b3;
+  --accent-soft: rgba(0, 108, 224, 0.12);
+  --danger: #b42318;
+  --ok: #096d69;
+  --radius: var(--radius-sharp);
+  --on-accent: #ffffff;
+  --focus: #006ce0;
+  color-scheme: light;
+}
+
+:root[data-register="instrument"][data-theme="dark"],
+:root:not([data-register])[data-theme="dark"] {
+  --bg: #00070d;
+  --surface: #041526;
+  --surface-recessed: #001220;
+  --ink: #edf7ff;
+  --muted: #9abbd1;
+  --accent: #29a7ff;
+  --signal: #f3b63a;
+  --line: rgba(91, 190, 255, 0.24);
+  --accent-strong: #69c6ff;
+  --accent-soft: rgba(41, 167, 255, 0.14);
+  --danger: #ff6b6b;
+  --ok: #4fd1c5;
+  --radius: var(--radius-sharp);
+  --on-accent: #00070d;
+  --focus: #29a7ff;
+  color-scheme: dark;
+}
+
+:root[data-register="folio"] {
+  --bg: #f6f3eb;
+  --surface: #fffdf7;
+  --surface-recessed: #ebe6d9;
+  --ink: #172320;
+  --muted: #54615b;
+  --accent: #143f37;
+  --signal: #974024;
+  --line: #c8ccc0;
+  --accent-strong: #0d2b25;
+  --accent-soft: rgba(20, 63, 55, 0.10);
+  --danger: #9a3824;
+  --ok: #245b46;
+  --radius: var(--radius-soft);
+  --on-accent: #ffffff;
+  --focus: #143f37;
+  color-scheme: light;
+}
+
+:root[data-register="folio"][data-theme="dark"] {
+  --bg: #111a18;
+  --surface: #182522;
+  --surface-recessed: #0d1412;
+  --ink: #e7ece9;
+  --muted: #9dadac;
+  --accent: #86d3ae;
+  --signal: #f3b63a;
+  --line: #33463d;
+  --accent-strong: #a7e4c7;
+  --accent-soft: rgba(134, 211, 174, 0.12);
+  --danger: #e57373;
+  --ok: #86d3ae;
+  --radius: var(--radius-soft);
+  --on-accent: #111a18;
+  --focus: #86d3ae;
+  color-scheme: dark;
+}
+
+:root[data-register="nocturnal"] {
+  --bg: #0b1218;
+  --surface: #111920;
+  --surface-recessed: #070c11;
+  --ink: #f1e6cd;
+  --muted: #b4b5a8;
+  --accent: #d8bb8b;
+  --signal: #97afcd;
+  --line: #39444a;
+  --accent-strong: #f0d7a8;
+  --accent-soft: rgba(216, 187, 139, 0.14);
+  --danger: #e06c65;
+  --ok: #7ec4b6;
+  --radius: var(--radius-sharp);
+  --on-accent: #0b1218;
+  --focus: #d8bb8b;
+  color-scheme: dark;
+}
+
+:root[data-register="hardware"] {
+  --bg: #f3f2ee;
+  --surface: #fffefa;
+  --surface-recessed: #191918;
+  --ink: #242422;
+  --muted: #64635f;
+  --accent: #ff6035;
+  --signal: #368de7;
+  --line: #e3e2dd;
+  --accent-strong: #e04a20;
+  --accent-soft: rgba(255, 96, 53, 0.12);
+  --danger: #d93829;
+  --ok: #2d8a68;
+  --radius: var(--radius-pad);
+  --on-accent: #191918;
+  --focus: #0055b3;
+  color-scheme: light;
+}
+
+@media (pointer: coarse), (max-width: 599px) {
+  :root { --control-h: var(--touch-min); }
+  .touch-target { min-inline-size: var(--touch-min); min-block-size: var(--touch-min); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-hit: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}
+
+/* === Composable Layout Primitives (Atlassian ADS + Fluent 2) === */
+.meta-rail {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-weight: 700;
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap, var(--sp-5));
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--inline-gap, var(--sp-3));
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

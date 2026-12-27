@@ -1,7 +1,6 @@
-# DISABLED 2026-05-14: the auto-generated SWA workflow was racing with
-# deploy-static-web-app.yml on every push to main. Manual-only now; the
-# canonical pipeline is .github/workflows/deploy-static-web-app.yml.
-name: Azure Static Web Apps CI/CD (disabled)
+# Automatic pushes stopped on 2026-05-14. Manual deployment remains until #53.
+# See docs/public-ci-handoff.md for the private Fleet recovery boundary.
+name: Legacy Azure Static Web Apps deployment (manual)
 
 on:
   workflow_dispatch:

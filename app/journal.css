@@ -1,0 +1,612 @@
+/* Folio register field journal. Palette, type and spacing come from tokens.css. */
+@import url("./fonts/folio.css");
+:root {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-underline-offset: 5px;
+  text-decoration: none;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button,
+a,
+input,
+select {
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 5px;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+[hidden] {
+  display: none !important;
+}
+.skip-link {
+  position: fixed;
+  left: var(--sp-5);
+  top: -100px;
+  background: var(--surface);
+  padding: var(--sp-5);
+  z-index: 100;
+}
+.skip-link:focus {
+  top: var(--sp-4);
+}
+.journal-header,
+.journal-footer,
+.journal-hero,
+.journal-section,
+.journal-about {
+  max-width: var(--content-wide);
+  margin: auto;
+}
+.journal-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  padding: var(--sp-7) var(--sp-9);
+  border-bottom: var(--rail) solid var(--line);
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  line-height: 1.6;
+}
+.wordmark small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+.brand-bird {
+  font-size: 48px;
+  font-family: var(--font-serif);
+  transform: rotate(-25deg);
+  font-weight: 400;
+}
+.journal-header nav {
+  display: flex;
+  gap: var(--sp-7);
+  margin-left: auto;
+  font-size: var(--text-productive);
+}
+.journal-header nav a {
+  padding: var(--sp-3) 0;
+  border-bottom: var(--rail) solid transparent;
+}
+.journal-header nav a[aria-current="page"] {
+  border-color: var(--accent);
+}
+.quiet-button {
+  border: var(--rail) solid var(--line);
+  background: transparent;
+  border-radius: var(--radius);
+  padding: var(--sp-4) var(--sp-5);
+  font-size: var(--text-productive);
+}
+.quiet-button span {
+  margin-left: var(--sp-5);
+}
+.journal-hero {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  align-items: center;
+  padding: var(--sp-10) var(--sp-9) var(--sp-9);
+  gap: var(--sp-5);
+  min-height: 560px;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--muted);
+}
+h1 {
+  font-size: clamp(55px, 5.7vw, 82px);
+  line-height: 1.05;
+  letter-spacing: -3px;
+  margin: var(--sp-6) 0;
+}
+h1 em {
+  font-weight: 400;
+  color: var(--accent);
+}
+.hero-intro {
+  font-size: var(--text-expressive);
+  line-height: var(--leading-expressive);
+  max-width: 34ch;
+  color: var(--muted);
+  margin: 0 0 var(--sp-7);
+}
+.text-link {
+  font-size: 0.8125rem;
+  display: inline-flex;
+  gap: var(--sp-6);
+  align-items: center;
+  padding: var(--sp-3) 0;
+  border-bottom: var(--rail) solid var(--line);
+}
+.bird-study svg {
+  width: 100%;
+  display: block;
+}
+.bird-study figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-2) var(--sp-7);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-meta);
+  color: var(--muted);
+}
+.bird-study figcaption span:last-child {
+  font-family: var(--font-serif);
+  font-style: italic;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+.journal-section {
+  padding: var(--sp-8) var(--sp-9) var(--sp-10);
+  border-top: var(--rail) solid var(--line);
+}
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  margin-bottom: var(--sp-7);
+}
+.section-heading h2 {
+  font-size: 36px;
+  letter-spacing: -1px;
+  margin-top: var(--sp-3);
+}
+.empty-journal {
+  border: var(--rail) solid var(--line);
+  padding: var(--sp-8);
+  display: grid;
+  grid-template-columns: var(--sp-9) 1fr;
+  gap: var(--sp-6);
+  align-items: start;
+  background: var(--surface);
+}
+.empty-journal .empty-icon {
+  font: 42px var(--font-serif);
+  color: var(--accent);
+  line-height: 1;
+}
+.empty-journal h3 {
+  font-size: 25px;
+  margin-bottom: var(--sp-4);
+}
+.empty-journal p {
+  font-size: var(--text-productive);
+  line-height: var(--leading-expressive);
+  color: var(--muted);
+  max-width: var(--content-editorial);
+}
+.entry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-7);
+}
+.entry-card {
+  border-top: var(--rail) solid var(--line);
+  padding-top: var(--sp-5);
+}
+.entry-card h3 {
+  font-size: 28px;
+  margin: var(--sp-4) 0;
+}
+.entry-card p {
+  font-size: var(--text-productive);
+  line-height: var(--leading-expressive);
+  color: var(--muted);
+}
+.entry-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-meta);
+  color: var(--muted);
+}
+.entry-card .text-link {
+  margin-top: var(--sp-5);
+}
+.journal-about {
+  padding: var(--sp-11) var(--sp-9);
+  background: var(--surface-recessed);
+  position: relative;
+}
+.journal-about h2 {
+  font-size: 48px;
+  letter-spacing: -1.7px;
+  line-height: 1.14;
+  margin: var(--sp-5) 0;
+}
+.journal-about > p:not(.eyebrow) {
+  max-width: var(--content-editorial);
+  font-size: var(--text-expressive);
+  line-height: var(--leading-expressive);
+  color: var(--muted);
+  margin-bottom: var(--sp-6);
+}
+.journal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-7) var(--sp-9);
+  gap: var(--sp-6);
+  border-top: var(--rail) solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-meta);
+}
+.journal-footer p {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.journal-footer a {
+  letter-spacing: 0;
+  font-size: 12px;
+}
+.public-notice {
+  max-width: var(--content-max);
+  margin: var(--sp-5) auto;
+  background: var(--surface-recessed);
+  border: var(--rail) solid var(--line);
+  padding: var(--sp-5);
+  font-size: var(--text-productive);
+  line-height: 1.5;
+}
+.muted {
+  color: var(--muted);
+  font-size: var(--text-productive);
+  line-height: var(--leading-expressive);
+}
+.public-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sp-4);
+  margin: 0 0 var(--sp-7);
+}
+.public-toolbar label {
+  display: grid;
+  gap: var(--sp-2);
+  font-size: 0.75rem;
+}
+.public-toolbar input,
+.public-toolbar select {
+  min-height: var(--control-h);
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--rail) solid var(--line);
+  background: transparent;
+  border-radius: var(--radius);
+  color: var(--ink);
+  max-width: 100%;
+}
+.species-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--rail);
+  background: var(--line);
+  border: var(--rail) solid var(--line);
+}
+.species-list > a {
+  padding: var(--sp-6);
+  background: var(--bg);
+  display: grid;
+  gap: var(--sp-3);
+}
+.species-list strong {
+  font: 23px var(--font-serif);
+}
+.species-list span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.journal-post {
+  max-width: var(--content-editorial);
+  font-size: var(--text-expressive);
+}
+.journal-post h2 {
+  font-size: 46px;
+  margin: var(--sp-5) 0;
+}
+.journal-post p {
+  font: var(--text-expressive) / var(--leading-expressive) var(--font-serif);
+  max-width: var(--content-editorial);
+  margin: var(--sp-5) 0;
+}
+.journal-post .entry-meta {
+  font: var(--text-meta) / var(--leading-productive) var(--font-mono);
+}
+.sighting-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--sp-6) 0;
+  font-variant-numeric: tabular-nums;
+}
+.sighting-list li {
+  padding: var(--sp-5) 0;
+  border-bottom: var(--rail) solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  font-size: var(--text-productive);
+}
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  margin-top: var(--sp-7);
+  font-variant-numeric: tabular-nums;
+}
+.pager button {
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--rail) solid var(--line);
+  background: transparent;
+}
+.pager span {
+  font-size: 12px;
+}
+dialog {
+  color: var(--ink);
+  background: var(--surface);
+  border: var(--rail) solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--sp-8);
+  width: min(440px, calc(100vw - 32px));
+}
+dialog::backdrop {
+  background: rgba(23, 35, 32, 0.6);
+}
+dialog form {
+  display: grid;
+  gap: var(--sp-5);
+}
+dialog h2 {
+  font-size: 39px;
+  letter-spacing: -1px;
+}
+dialog p {
+  font-size: var(--text-productive);
+  color: var(--muted);
+  line-height: 1.6;
+}
+dialog .eyebrow {
+  font-size: var(--text-meta);
+}
+dialog label {
+  font-size: 12px;
+}
+dialog input {
+  width: 100%;
+  padding: var(--sp-4);
+  background: var(--bg);
+  border: var(--rail) solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+.dialog-close {
+  position: absolute;
+  right: var(--sp-5);
+  top: var(--sp-4);
+  border: 0;
+  background: transparent;
+  font-size: 26px;
+  padding: var(--sp-2) var(--sp-3);
+}
+.primary-button {
+  min-height: var(--control-h);
+  padding: var(--sp-4) var(--sp-5);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--surface);
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.owner-link {
+  font-size: 0.75rem;
+  text-align: center;
+  text-decoration: underline;
+  color: var(--muted);
+}
+#loginStatus:empty {
+  display: none;
+}
+#loginStatus {
+  color: var(--danger);
+}
+body[data-public-view]:not([data-public-view="journal"]) .journal-hero,
+body[data-public-view]:not([data-public-view="journal"]) .journal-about {
+  display: none;
+}
+body[data-public-view]:not([data-public-view="journal"]) .journal-section {
+  min-height: 70vh;
+  border: 0;
+  padding-top: var(--sp-10);
+}
+@media (max-width: 839.98px) {
+  .journal-header {
+    padding: var(--sp-6);
+    gap: var(--sp-4);
+    flex-wrap: wrap;
+  }
+  .journal-header nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--sp-5);
+  }
+  .quiet-button {
+    margin-left: auto;
+  }
+  .public-toolbar .quiet-button {
+    margin-left: 0;
+  }
+  .journal-hero {
+    grid-template-columns: 1fr;
+    padding: var(--sp-8) var(--sp-6) var(--sp-7);
+    min-height: 0;
+  }
+  .bird-study {
+    max-width: 500px;
+    margin: auto;
+    width: 100%;
+  }
+  .bird-study svg {
+    max-height: 340px;
+  }
+  .journal-section {
+    padding: var(--sp-7) var(--sp-6);
+  }
+  .entry-grid,
+  .species-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journal-about {
+    padding: var(--sp-9) var(--sp-6);
+  }
+  .journal-footer {
+    padding: var(--sp-7) var(--sp-6);
+    flex-wrap: wrap;
+  }
+  .journal-footer p {
+    width: 100%;
+    order: 3;
+  }
+}
+@media (max-width: 599.98px) {
+  .journal-header,
+  .journal-section,
+  .journal-about,
+  .journal-footer {
+    padding-left: var(--sp-5);
+    padding-right: var(--sp-5);
+  }
+  .journal-hero {
+    padding: var(--sp-8) var(--sp-5) var(--sp-7);
+  }
+  .wordmark {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .brand-bird {
+    font-size: 36px;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 15vw, 3.875rem);
+    letter-spacing: -2px;
+  }
+  .section-heading h2 {
+    font-size: 31px;
+  }
+  .section-heading .text-link {
+    white-space: nowrap;
+  }
+  .empty-journal {
+    padding: var(--sp-6);
+    gap: var(--sp-5);
+    grid-template-columns: 28px 1fr;
+  }
+  .empty-journal .empty-icon {
+    font-size: 32px;
+  }
+  .entry-grid,
+  .species-list {
+    grid-template-columns: 1fr;
+  }
+  .journal-about h2 {
+    font-size: 40px;
+  }
+  dialog {
+    padding: var(--sp-7) var(--sp-6);
+  }
+  .journal-post h2 {
+    font-size: 36px;
+  }
+}
+@media (pointer: coarse), (max-width: 599.98px) {
+  button,
+  select,
+  input:not([type="checkbox"], [type="radio"]) {
+    min-height: var(--touch-min);
+  }
+  .journal-header a,
+  .text-link,
+  .owner-link,
+  .journal-footer a,
+  .bird-admin a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+  }
+  .journal-header nav a {
+    justify-content: center;
+    min-width: var(--touch-min);
+  }
+  .dialog-close {
+    min-width: var(--touch-min);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.bird-admin { width: min(100% - 40px, 960px); margin: var(--sp-9) auto; line-height: var(--leading-expressive); }
+.bird-admin a { text-decoration: underline; }
+.bird-admin input, .bird-admin button { margin: var(--sp-3) var(--sp-3) var(--sp-3) 0; }
+.bird-admin #birdResults { overflow-wrap: anywhere; }

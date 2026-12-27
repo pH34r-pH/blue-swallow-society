@@ -1,0 +1,97 @@
+/* Match the journal login while keeping the authenticated operator styles isolated. */
+@import url("../fonts/folio.css");
+
+/* Always win over inline panel layout and button display styles. */
+body[data-mode="login"] .owner-entry [hidden] {
+  display: none !important;
+}
+body[data-mode="login"] {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+body[data-mode="login"] .owner-entry {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: var(--sp-6) var(--sp-5);
+}
+body[data-mode="login"] .owner-entry-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  gap: var(--sp-5);
+  width: min(440px, 100%);
+  padding: var(--sp-8);
+  border: var(--rail) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+body[data-mode="login"] .owner-entry-eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+}
+body[data-mode="login"] h1 {
+  margin: 0;
+  color: var(--ink);
+  font: 400 39px/1.1 var(--font-serif);
+  letter-spacing: -1px;
+}
+body[data-mode="login"] .owner-entry-copy,
+body[data-mode="login"] .owner-entry-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-productive);
+  line-height: 1.6;
+}
+body[data-mode="login"][data-auth-state="denied"] .owner-entry-status,
+body[data-mode="login"][data-auth-state="unavailable"] .owner-entry-status {
+  color: var(--danger);
+}
+body[data-mode="login"] .owner-entry-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--sp-4) var(--sp-5);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+body[data-mode="login"] .owner-entry-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+body[data-mode="login"] .owner-entry-back {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+body[data-mode="login"] :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 5px;
+}
+@media (max-width: 599.98px) {
+  body[data-mode="login"] .owner-entry-card { padding: var(--sp-7) var(--sp-6); }
+}
+@media (pointer: coarse), (max-width: 599.98px) {
+  body[data-mode="login"] .owner-entry-back {
+    display: grid;
+    place-items: center;
+    min-height: var(--touch-min);
+  }
+}

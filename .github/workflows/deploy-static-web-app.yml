@@ -1,6 +1,6 @@
 name: Deploy Infra + App
 
-# Temporary recovery lane until Wardriver owns the protected production deployment.
+# Legacy manual path pending private Fleet recovery evidence and retirement in #53.
 on:
   workflow_dispatch:
 

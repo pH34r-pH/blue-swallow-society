@@ -11,9 +11,10 @@ current.
 
 Directory maps narrow these rules without replacing them:
 
-- [`app/AGENTS.md`](app/AGENTS.md) — public entrypoint, owner sign-in handoff, and route shell.
+- [`app/AGENTS.md`](app/AGENTS.md) — public journal, viewer login, owner handoff and routes.
 - [`api/AGENTS.md`](api/AGENTS.md) — Functions authentication, same-origin proxies, and release metadata.
-- [`api/_private/operator/AGENTS.md`](api/_private/operator/AGENTS.md) — token-gated companion shell/assets.
+- [`api/_private/companion/AGENTS.md`](api/_private/companion/AGENTS.md) — viewer-safe companion shell/assets.
+- [`api/_private/operator/AGENTS.md`](api/_private/operator/AGENTS.md) — retained owner shell/assets.
 - [`vm/cybermap-api/AGENTS.md`](vm/cybermap-api/AGENTS.md) — VM API, PostGIS projections, ingest, history, and entities.
 - [`docs/AGENTS.md`](docs/AGENTS.md) — source-state versus historical documentation routing.
 
@@ -25,8 +26,9 @@ the empty selection must be byte-empty so code-only changes skip doc tools clean
 
 ## Purpose and source of truth
 
-This repository delivers the Blue Swallow Society web system: a public owner
-sign-in surface, a separately loaded authenticated companion dashboard, Azure
+This repository delivers the Blue Swallow Society web system: a public birding
+journal, explicit password entry to a separately loaded companion, a retained
+Entra owner entry at `/owner`, Azure
 Static Web Apps Functions, VM/API integration, and the planned Cybermap PostGIS
 store. The browser never receives the private companion shell anonymously, and
 checked-in source does not by itself prove deployment.
@@ -64,13 +66,15 @@ spec.md → plan.md → tests.md → tasks.md
 - `tasks.md` owns executable work only.
 - Repair a contradiction at the earliest authoritative artifact, then regenerate downstream work. Use explicit actors, conditions, expected results, error behavior, and evidence.
 
+Features that have been mapped into the living [Specified Development](https://github.com/pH34r-pH/specified-development) layout keep their behavior in `spec/features/<feature>/index.md`, written in present tense, with `build/<feature>/plan.md` and `tests.md` beside it and `onboarding.json` recording the mapping. Today only [`bird-history`](spec/features/bird-history/index.md) is mapped; its `specs/032-bird-history/` package is retained history and its open tasks stay in that package's `tasks.md`. Change mapped behavior spec-first: edit the living specification, then the plan and test contract, then a failing test, then the code. Every unmapped feature is still governed by its `specs/<NNN-feature>/` package.
+
 ## Verification and delivery
 
 - Reconcile tasks against current source before implementation; do not recreate existing behavior.
 - Run focused tests first, then relevant regressions. Root contract tests use `node --test tests/*.test.mjs` when applicable. The Cybermap API has its own `npm test` workflow in `vm/cybermap-api/`.
 - Treat infrastructure, workflow, deployment, and release changes as separate verification surfaces. Record what was actually exercised.
 - Do not deploy, publish, rotate credentials, or make external writes unless the task explicitly authorizes that action.
-- After source changes, run `graphify update .` from the repository root. Keep semantic/private corpus content local unless cloud routing is explicitly approved.
+- Navigate through `docs/current-source-map.md` and the scoped maps, then search source with `rg`. Update the relevant Markdown map when changing a source boundary; no generated navigation index is required.
 
 ## Repository hygiene
 
